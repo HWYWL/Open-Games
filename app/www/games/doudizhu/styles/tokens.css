@@ -1,0 +1,61 @@
+:root {
+  /* 颜色 Token（沿用系列深色科技风 + 绿色牌桌） */
+  --color-bg-primary: #6d7278;
+  --color-panel-bg: #20242b;
+  --color-panel-border: rgba(255, 255, 255, 0.08);
+  --color-panel-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+
+  --color-text-main: #e8eaef;
+  --color-text-muted: #aeb5c2;
+  --color-text-dark: #333333;
+  --color-text-light: #ffffff;
+
+  --color-score-positive: #78c7ff;
+  --color-score-negative: #ffd36b;
+  --color-score-neutral: #e8eaef;
+
+  --color-source-ai: #78c7ff;
+  --color-source-human: #f4d06f;
+
+  --color-brand: #8c2d19;
+  --color-accent: #27ae60;
+
+  /* 牌桌 Token（木质桌面） */
+  --color-wood-light: #9c5f2e;
+  --color-wood: #7d431d;
+  --color-wood-dark: #48230e;
+  --color-wood-edge: #33200f;
+  --color-gold: #f2c96b;
+  --color-table-felt: #7a4b24;
+  --color-table-felt-dark: #4d2c14;
+  --color-table-frame: linear-gradient(180deg, #6b3f1e 0%, #4b2a12 55%, #331c0c 100%);
+  --color-table-line: rgba(255, 255, 255, 0.10);
+  --color-card-face: #fdfbf5;
+  --color-card-edge: #d9d2c4;
+  --color-card-red: #c62828;
+  --color-card-black: #22252a;
+  --color-card-back: #ecdcba;
+  --color-card-back-edge: #a9834f;
+  --color-card-shadow: rgba(0, 0, 0, 0.35);
+  --color-landlord: #e0a23a;
+  --color-farmer: #5aa9e6;
+  --color-play-ring: #ffd76a;
+  --color-bubble: rgba(18, 22, 28, 0.86);
+  --color-pass: #9aa3b0;
+  --color-danger: #e74c3c;
+
+  /* 尺寸 Token */
+  --table-size: clamp(420px, min(60vw, 80vh), 1120px);
+  --table-ratio: 0.64;          /* 牌桌高 / 宽 */
+  --frame-pad: 10px;            /* .table-frame 内边距，侧栏对齐要用 */
+  --panel-width: clamp(440px, 26vw, 600px);
+  --card-radius: 5px;
+
+  /* 阴影与圆角 Token */
+  --radius-card: 12px;
+  --radius-btn: 6px;
+
+  /* 动画 Token */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}

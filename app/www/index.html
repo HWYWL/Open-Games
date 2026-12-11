@@ -121,34 +121,96 @@
     margin-top: 22px;
     border-radius: 22px;
     overflow: hidden;
-    min-height: clamp(240px, 34vw, 400px);
-    display: flex;
-    align-items: flex-end;
     border: 1px solid var(--line);
     box-shadow: var(--shadow);
     isolation: isolate;
+    background: var(--panel);
+    outline: none;
   }
+  .hero:focus-visible { box-shadow: var(--shadow), 0 0 0 2px rgba(94, 200, 255, .55); }
+
+  /* 幻灯片：只有当前这张留在文档流里撑高度，其余叠在上面做淡入淡出 */
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .55s ease, visibility .55s;
+  }
+  .hero-slide.on {
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
   .hero-bg {
     position: absolute; inset: 0;
     background-size: cover;
     background-position: center 22%;
     transform: scale(1.02);
-    transition: transform 1.2s cubic-bezier(.2, .8, .2, 1);
-    z-index: -2;
+    transition: transform 7s linear;
   }
-  .hero:hover .hero-bg { transform: scale(1.06); }
-  .hero::after {
+  .hero-slide.on .hero-bg { transform: scale(1.09); }
+
+  .hero-slide::before {
     content: "";
-    position: absolute; inset: 0; z-index: -1;
+    position: absolute; inset: 0;
     background:
-      linear-gradient(90deg, rgba(6, 9, 13, .93) 0%, rgba(6, 9, 13, .72) 34%, rgba(6, 9, 13, .1) 62%, rgba(6, 9, 13, .22) 100%),
-      linear-gradient(0deg, rgba(6, 9, 13, .82) 0%, transparent 46%);
+      linear-gradient(90deg, rgba(6, 9, 13, .94) 0%, rgba(6, 9, 13, .80) 30%, rgba(6, 9, 13, .34) 56%, rgba(6, 9, 13, .06) 74%, rgba(6, 9, 13, .18) 100%),
+      linear-gradient(0deg, rgba(6, 9, 13, .82) 0%, transparent 48%);
   }
+
   .hero-body {
     position: relative;
     padding: clamp(20px, 3.4vw, 40px);
     max-width: 660px;
   }
+
+  /* 指示点 + 左右箭头：固定在右上角，不会压到左下角文案与按钮 */
+  .hero-tools {
+    position: absolute;
+    top: 14px; right: 14px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px 5px 12px;
+    border-radius: 999px;
+    background: rgba(8, 11, 16, .5);
+    border: 1px solid rgba(255, 255, 255, .12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .hero-dots { display: flex; align-items: center; gap: 6px; }
+  .hero-dot {
+    width: 7px; height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .34);
+    cursor: pointer;
+    transition: width .25s ease, background .25s ease;
+  }
+  .hero-dot:hover { background: rgba(255, 255, 255, .62); }
+  .hero-dot.on { width: 20px; background: var(--accent); }
+  .hero-arrows { display: flex; gap: 2px; }
+  .hero-nav {
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #cfe6f7;
+    cursor: pointer;
+    transition: background .16s, color .16s;
+  }
+  .hero-nav:hover { background: rgba(94, 200, 255, .2); color: #fff; }
+  .hero-nav svg { width: 14px; height: 14px; fill: currentColor; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
     font-size: 11px; letter-spacing: .2em;
@@ -171,6 +233,8 @@
     line-height: 1.75;
     color: #b9c5d4;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    /* 固定三行高度：四张幻灯片的文案长短不同，不锁高度会让横幅在切换时抖一下 */
+    min-height: 5.25em;
   }
 
   .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
@@ -471,15 +535,16 @@
     .count { display: none; }
     .wrap { padding: 0 14px 48px; }
     /* 移动端改为「图片在上、文案在下」，避免文字压在封面主体上 */
-    .hero { display: block; min-height: 0; }
-    .hero::after { display: none; }
+    .hero { display: block; }
+    .hero-slide { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+    .hero-slide::before { display: none; }
     .hero-bg {
       position: relative; inset: auto;
       height: 168px;
       background-position: 72% 24%;
       transform: none;
     }
-    .hero:hover .hero-bg { transform: none; }
+    .hero-slide.on .hero-bg { transform: none; }
     .hero-body {
       padding: 16px 16px 18px;
       max-width: none;
@@ -487,7 +552,8 @@
       border-top: 1px solid var(--line);
     }
     .hero h1 { font-size: 26px; }
-    .hero p { -webkit-line-clamp: 4; }
+    .hero p { -webkit-line-clamp: 4; min-height: 5.25em; }
+    .hero-tools { top: 10px; right: 10px; padding: 4px 5px 4px 10px; }
     .grid { grid-template-columns: 1fr; }
     .chips { margin-left: 0; width: 100%; }
   }
@@ -515,19 +581,19 @@
 </header>
 
 <main class="wrap">
-  <section class="hero" id="hero">
-    <div class="hero-bg" id="heroBg"></div>
-    <div class="hero-body">
-      <div class="eyebrow">精选推荐</div>
-      <h1 id="heroTitle"></h1>
-      <div class="pills" id="heroPills"></div>
-      <p id="heroDesc"></p>
-      <div class="actions">
-        <button class="btn btn-primary" id="heroPlay">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/></svg>
-          开始游戏
+  <section class="hero" id="hero" role="region" aria-roledescription="轮播" aria-label="精选推荐" tabindex="0">
+    <!-- 幻灯片由 JS 按 FEATURED_IDS 渲染，每屏一张（图片 + 文案 + 按钮） -->
+    <div class="hero-stage" id="heroStage"></div>
+
+    <div class="hero-tools">
+      <div class="hero-dots" id="heroDots"></div>
+      <div class="hero-arrows">
+        <button class="hero-nav" id="heroPrev" type="button" aria-label="上一个推荐">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 4.6a1 1 0 0 1 0 1.4L9.4 12l6 6a1 1 0 1 1-1.4 1.4l-6.7-6.7a1 1 0 0 1 0-1.4l6.7-6.7a1 1 0 0 1 1.4 0Z"/></svg>
         </button>
-        <button class="btn btn-ghost" id="heroInfo">查看详情</button>
+        <button class="hero-nav" id="heroNext" type="button" aria-label="下一个推荐">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.6a1 1 0 0 0 0 1.4L14.6 12l-6 6a1 1 0 1 0 1.4 1.4l6.7-6.7a1 1 0 0 0 0-1.4L10 4.6a1 1 0 0 0-1.4 0Z"/></svg>
+        </button>
       </div>
     </div>
   </section>
@@ -617,8 +683,7 @@
       category: "竞速",
       short: "还原飞车的键位与漂移手感：Shift 漂移集气、小喷双喷、Ctrl 氮气，内置四张原创赛道。",
       long: "完整还原 QQ 飞车的漂移玩法与键位：按住 Shift + 方向漂移集气，出弯回正瞬间点 ↑ 触发小喷，小喷叠氮气即成双喷，倒计时起步与跳台落地喷同样还原。\n内置四张赛道：十一城（城市夜景 11 处弯 + 发卡弯）、情迷爱琴海（爬坡连续弯）、法老金字塔（直道末端跳台）、雪地大冒险（8 字形立交），支持道具赛与多种视角。",
-      keys: [["↑ ↓ ← →", "加速 / 刹车 / 转向"], ["Shift + 方向", "漂移（按越久角度越大）"], ["↑ 或 W", "出弯回正瞬间小喷"], ["Ctrl / 空格", "氮气 / 道具"], ["Alt", "道具换位"], ["R", "复位"], ["C", "切换视角"], ["Esc", "暂停"]],
-      featured: true
+      keys: [["↑ ↓ ← →", "加速 / 刹车 / 转向"], ["Shift + 方向", "漂移（按越久角度越大）"], ["↑ 或 W", "出弯回正瞬间小喷"], ["Ctrl / 空格", "氮气 / 道具"], ["Alt", "道具换位"], ["R", "复位"], ["C", "切换视角"], ["Esc", "暂停"]]
     },
     {
       id: "isaac",
@@ -773,6 +838,59 @@
       long: "一辆 1996 年的菲亚特 Uno Mille EP，屋顶拿绳子捆了把铝梯，就这么被开上卢梅山道的俱乐部赛道：860 米的林间公路、看台、维修区门廊，还有会转头看车的观众。\n车身、赛道、树冠、积水的反射与云层全部由代码程序化生成，没有一张贴图或模型文件；渲染走 WebGPU，仪表盘、转速表和路线图是 2D canvas。整个游戏一个 475 KB 的 HTML，断网可玩。\n原作者让三个模型同题各做一版（Fable 5.2 / Opus 5.5 / GPT-6.2 Astra），这里收的是最后一轮零严重缺陷的 Astra 版；界面与操作说明已中文化。",
       keys: [["W", "加速"], ["S", "刹车 / 倒车"], ["A D", "转向"], ["空格", "手刹"], ["C", "切换视角"], ["R", "回到赛道"], ["H", "操作说明"]]
     },
+    {
+      id: "doudizhu",
+      title: "斗地主",
+      en: "Dou Dizhu",
+      cover: "assets/cover-doudizhu.jpg",
+      hero: "assets/hero-doudizhu.jpg",
+      href: "games/doudizhu/index.html",
+      repo: "https://github.com/justa-cai/doudizhu",
+      tags: ["卡牌", "棋牌", "单机 AI"],
+      category: "棋牌",
+      short: "纯前端斗地主：自研「拆牌手数 DP + 记牌推断 + 残局求解」的 AI 跑在 Web Worker，六档难度，零依赖零下载。",
+      long: "标准三人斗地主：54 张牌、地主独得三张底牌、14 种合法牌型，炸弹与火箭翻倍，春天 / 反春天再翻倍，结算地主 ±2×倍数、农民各 ∓1×倍数。\nAI 完全自研，没有 DouZero、没有 RLCard、没有模型权重：核心是 NOIP 2015 风格的最少手数求解器——外层 DFS 枚举能拆出的顺子 / 连对 / 飞机，剩余牌交给按「单张 / 对子 / 三张 / 炸弹」记忆化的精确 DP；在此之上叠加记牌推断（由公开出牌反推对手的大牌）、农民配合与残局求解。六档难度是两个诚实的旋钮：认知弱化（翅膀枚举 / 记牌 / 队友让牌 / 残局）与根节点采样（softmax 温度 + 失误率），任何档位都保留「能一手走完必走」的底线。\n侧栏如实记录 AI 每一步的手数变化、Worker 内的决策耗时与标记，走了非引擎首选会明确标「次优」——不假装比实际更聪明。扑克牌由 Canvas 程序化绘制，没有一张图片或字体文件，整套代码约 150 KB，断网可玩。",
+      keys: [["鼠标左键", "点选手牌 / 取消选择"], ["出牌", "打出选中的牌"], ["不出", "本轮过牌（领出时不可用）"], ["提示", "循环给出可行的一手"], ["重置", "清空当前选择"]]
+    },
+    {
+      id: "cinderwatch",
+      title: "烬火守望 · Cinderwatch",
+      en: "Cinderwatch",
+      cover: "assets/cover-cinderwatch.jpg",
+      href: "games/cinderwatch.html",
+      repo: "https://github.com/kevintngo/cinderwatch",
+      tags: ["塔防", "3D", "单局"],
+      category: "塔防",
+      short: "单文件 3D 塔防：四座塔守一座信标，20 种怪物、5 片土地，每 5 波一个 Boss；AI 指挥官先替你打，随时可接管。",
+      long: "四座塔各三级：弓箭塔速射、投石机范围爆破、风暴尖塔连锁减速、哨塔派步兵堵路。20 种怪物各有机制——分裂的史莱姆、受伤后越跑越快的食尸鬼、炸伤敌我的工兵、穿箭的幽灵、加速周围的战鼓手、召唤骷髅的死灵法师；每 5 波一个 Boss（骨巨人、冰霜巨人、虫群女王、岩浆巨像、埋葬之王）。\n五片土地轮换：灰烬隘口、霜落、沼泽、烬痕、暮色台地；Boss 倒下后战场崩解，重新拼出一条路。开场由内置 AI 指挥官自动布防，你的第一次操作即接管，按 C 可交还。所有模型、贴图与音效均由代码生成，没有一张图片；单文件 1.1 MB，断网可玩，鼠标 / 触屏 / 手柄都能操作。",
+      keys: [["鼠标左键", "点塔位建塔 / 点塔升级"], ["拖拽 / WASD", "平移视角"], ["滚轮 / + -", "缩放"], ["1 - 4", "选择塔类型"], ["U / X", "升级 / 出售"], ["空格", "提前召唤下一波"], ["C", "接管或交还 AI"], ["Tab", "1x / 2x / 3x 速度"]]
+    },
+    {
+      id: "xiangqi",
+      title: "中国象棋",
+      en: "Xiangqi",
+      cover: "assets/cover-xiangqi.jpg",
+      href: "games/xiangqi.html",
+      repo: "https://github.com/ryukeilee/xiangqi",
+      tags: ["棋类", "策略", "单机 AI"],
+      category: "棋类",
+      short: "单文件零依赖的中国象棋：完整规则引擎（飞将、蹩马腿、塞象眼）、三档 Minimax AI、人人对战与标准棋谱记录。",
+      long: "完整规则引擎：将帅九宫、飞将与将帅对面检测、士仕斜行、象相田字且不可过河（塞象眼）、马走日（蹩马腿）、车直行、炮翻山吃子、兵卒过河后可横走，含将军检测与将死 / 困毙判定，悔棋次数不限。\n人机对战内置 Minimax + Alpha-Beta：简单 2 层、普通 3 层加 MVV-LVA 走法排序、困难 5 层迭代加深并带 1 秒时限；也可以同机人人对战。Canvas 绘制木质棋盘、楚河汉界与九宫斜线，合法落点用绿点 / 红圈标出，被将时帅印红色脉冲，右侧按标准中文记谱法记录每一步。单文件 28 KB，零依赖。",
+      keys: [["鼠标左键", "选子 / 落子"], ["Ctrl + Z", "悔棋"], ["Ctrl + N", "新游戏"], ["模式", "人人对战 / 人机对战"], ["难度", "简单 / 普通 / 困难"]]
+    },
+    {
+      id: "adarkroom",
+      title: "暗室 · A Dark Room",
+      en: "A Dark Room",
+      cover: "assets/cover-adr.jpg",
+      href: "games/adarkroom/index.html?lang=zh_cn",
+      repo: "https://github.com/doublespeakgames/adarkroom",
+      tags: ["文字", "放置", "冒险"],
+      category: "文字",
+      short: "极简文字冒险：从一间冷屋子、一堆火开始，生火、打猎、探索、建村落，最后走进黑暗。已内置简体中文。",
+      long: "从一间冰冷的屋子开始：添柴生火、出门捡木头、设陷阱打猎、建村落、造工具，最后走向地图深处与更远的地方。没有过场演出，只有文字、数字和一点点火光。\n官方自带简体中文（本条目默认以中文启动），进度自动保存在浏览器本地；鼠标点选行动，方向键或 WASD 在地图上移动。原作 MPL-2.0；页面已移除外部统计脚本与 CDN 依赖，完全离线。手机端仍会提示本作需要键盘，建议桌面游玩。",
+      keys: [["鼠标", "选择行动 / 点击按钮"], ["↑ ↓ ← →", "在地图上移动"], ["W A S D", "同上"], ["生火", "添柴维持火焰"], ["存储", "进度自动保存"]]
+    },
 
   ];
 
@@ -874,17 +992,137 @@
     }).join("");
   }
 
-  function renderHero() {
-    var g = GAMES.filter(function (x) { return x.featured; })[0] || GAMES[0];
-    document.getElementById("heroBg").style.backgroundImage = 'url("' + (g.hero || g.cover) + '")';
-    document.getElementById("heroTitle").textContent = g.title;
-    document.getElementById("heroDesc").textContent = g.short;
-    document.getElementById("heroPills").innerHTML = g.tags.map(function (t) {
-      return '<span class="pill">' + esc(t) + "</span>";
-    }).join("");
-    document.getElementById("heroPlay").onclick = function () { play(g); };
-    document.getElementById("heroInfo").onclick = function () { openSheet(g); };
+  // ── 精选轮播 ──────────────────────────────────────────────────────
+  // 顺序即轮播顺序；id 必须存在于 GAMES 里（写错只会被过滤掉，不会报错）
+  var FEATURED_IDS = ["pacman", "ironhold", "cf-transport-ship", "qq-speed"];
+  var FEATURED = FEATURED_IDS.map(function (id) {
+    return GAMES.filter(function (g) { return g.id === id; })[0];
+  }).filter(Boolean);
+
+  var HERO_INTERVAL = 6500;
+  var heroEl = document.getElementById("hero");
+  var heroStage = document.getElementById("heroStage");
+  var heroDotsEl = document.getElementById("heroDots");
+  var heroIndex = 0;
+  var heroTimer = null;
+  var heroReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function heroSlideHTML(g, i) {
+    return (
+      '<div class="hero-slide' + (i === 0 ? " on" : "") + '" data-id="' + esc(g.id) + '"' +
+        ' role="group" aria-roledescription="幻灯片"' +
+        ' aria-label="' + (i + 1) + ' / ' + FEATURED.length + '：' + esc(g.title) + '">' +
+        '<div class="hero-bg" style="background-image:url(&quot;' + esc(g.hero || g.cover) + '&quot;)"></div>' +
+        '<div class="hero-body">' +
+          '<div class="eyebrow">精选推荐</div>' +
+          "<h1>" + esc(g.title) + "</h1>" +
+          '<div class="pills">' + g.tags.map(function (t) {
+            return '<span class="pill">' + esc(t) + "</span>";
+          }).join("") + "</div>" +
+          "<p>" + esc(g.short) + "</p>" +
+          '<div class="actions">' +
+            '<button class="btn btn-primary" type="button" data-play>' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/></svg>' +
+              "开始游戏" +
+            "</button>" +
+            '<button class="btn btn-ghost" type="button" data-info>查看详情</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>"
+    );
   }
+
+  function heroGo(i, restart) {
+    var slides = heroStage.children;
+    var n = slides.length;
+    if (!n) return;
+    heroIndex = ((i % n) + n) % n;
+    for (var k = 0; k < n; k++) {
+      var on = k === heroIndex;
+      slides[k].classList.toggle("on", on);
+      slides[k].setAttribute("aria-hidden", on ? "false" : "true");
+    }
+    for (var d = 0; d < heroDotsEl.children.length; d++) {
+      var dot = heroDotsEl.children[d];
+      var cur = d === heroIndex;
+      dot.classList.toggle("on", cur);
+      if (cur) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    }
+    if (restart) { heroStop(); heroStart(); }
+  }
+
+  function heroStart() {
+    // 减动效偏好下不自动轮播；只在鼠标移开后恢复
+    if (heroReduced || heroTimer || !FEATURED.length) return;
+    heroTimer = setInterval(function () {
+      if (document.hidden) return;
+      heroGo(heroIndex + 1);
+    }, HERO_INTERVAL);
+  }
+
+  function heroStop() {
+    if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
+  }
+
+  function renderHero() {
+    if (!FEATURED.length) return;
+    heroStage.innerHTML = FEATURED.map(heroSlideHTML).join("");
+    heroDotsEl.innerHTML = FEATURED.map(function (g, i) {
+      return '<button class="hero-dot' + (i === 0 ? " on" : "") + '" type="button" data-i="' + i +
+        '" aria-label="切换到第 ' + (i + 1) + ' 个推荐：' + esc(g.title) + '"' +
+        (i === 0 ? ' aria-current="true"' : "") + "></button>";
+    }).join("");
+    heroGo(0);
+    heroStart();
+  }
+
+  heroStage.addEventListener("click", function (e) {
+    var slide = e.target.closest(".hero-slide");
+    if (!slide) return;
+    var g = GAMES.filter(function (x) { return x.id === slide.dataset.id; })[0];
+    if (!g) return;
+    if (e.target.closest("[data-play]")) play(g);
+    else if (e.target.closest("[data-info]")) openSheet(g);
+  });
+
+  document.getElementById("heroPrev").addEventListener("click", function () { heroGo(heroIndex - 1, true); });
+  document.getElementById("heroNext").addEventListener("click", function () { heroGo(heroIndex + 1, true); });
+
+  heroDotsEl.addEventListener("click", function (e) {
+    var dot = e.target.closest(".hero-dot");
+    if (!dot) return;
+    heroGo(Number(dot.dataset.i), true);
+  });
+
+  heroEl.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); heroGo(heroIndex - 1, true); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); heroGo(heroIndex + 1, true); }
+  });
+
+  // 悬停 / 聚焦 / 切后台时暂停，离开再恢复
+  heroEl.addEventListener("mouseenter", heroStop);
+  heroEl.addEventListener("mouseleave", heroStart);
+  heroEl.addEventListener("focusin", heroStop);
+  heroEl.addEventListener("focusout", function (e) {
+    if (!heroEl.contains(e.relatedTarget)) heroStart();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) heroStop(); else heroStart();
+  });
+
+  // 触屏左右滑动切换
+  var heroTouchX = null;
+  heroEl.addEventListener("touchstart", function (e) {
+    heroTouchX = e.touches[0].clientX;
+  }, { passive: true });
+  heroEl.addEventListener("touchend", function (e) {
+    if (heroTouchX === null) return;
+    var dx = e.changedTouches[0].clientX - heroTouchX;
+    heroTouchX = null;
+    if (Math.abs(dx) < 46) return;
+    heroGo(heroIndex + (dx < 0 ? 1 : -1), true);
+  });
 
   function render() {
     renderChips();

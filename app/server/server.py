@@ -3,7 +3,11 @@
 
 只依赖 Python 标准库，用于在飞牛 fnOS 上托管「游戏选择面板 + 单文件网页游戏」。
 
-    server.py --port 8468 --root ../www
+生产环境走飞牛统一网关：只监听 Unix Socket，由 fnOS 校验用户登录态后转发，
+不监听任何 TCP 端口。本地调试可显式传 --host/--port 走 TCP。
+
+    server.py --root ../www                       # 网关模式（Socket）
+    server.py --host 127.0.0.1 --port 8468        # 本地调试（TCP）
 """
 
 import argparse
@@ -13,6 +17,7 @@ import json
 import os
 import posixpath
 import shutil
+import socketserver
 import sys
 import threading
 import time
@@ -23,7 +28,13 @@ import zipfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+
+# 统一网关：请求先由 fnOS 校验登录态，再带上 X-Trim-Userid 转发进来。
+SOCK_PATH = os.environ.get("APP_SOCK") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app.sock")
+GATEWAY_PREFIX = (os.environ.get("APP_PREFIX") or "/app/com-yi-games").rstrip("/")
+LOGIN_ERROR = "未登录或登录状态已失效，请从飞牛 fnOS 桌面打开本应用"
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -317,6 +328,20 @@ class Handler(BaseHTTPRequestHandler):
     root = "."
     path_prefixes = ()
 
+    # ---------- 访问鉴权 ----------
+    def _require_login(self):
+        """只接受经飞牛统一网关转发、已校验登录态的请求。
+
+        网关会注入 X-Trim-Userid；没有它说明请求没走网关（或登录态已失效），
+        一律拒绝，避免应用在无鉴权状态下被直接访问。
+        """
+        uid = (self.headers.get("X-Trim-Userid") or "").strip()
+        if not uid:
+            self.close_connection = True
+            self._json(HTTPStatus.FORBIDDEN, {"error": LOGIN_ERROR})
+            return False
+        return True
+
     # ---------- 日志 ----------
     def log_message(self, fmt, *args):
         # 只记录错误，避免轮询类请求刷满日志
@@ -333,6 +358,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._drain_body()
+        if not self._require_login():
+            return
         raw_path = urllib.parse.urlsplit(self.path).path or "/"
         path = self._strip_prefix(posixpath.normpath(urllib.parse.unquote(raw_path)))
         parts = [p for p in path.split("/") if p]
@@ -395,6 +422,10 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/healthz", "/health"):
             body = json.dumps({"status": "ok", "app": "Open-Games", "version": VERSION}).encode()
             return self._send(head, HTTPStatus.OK, body, "application/json; charset=utf-8")
+
+        # 除探活外，所有页面与接口都要求经网关校验过的登录态
+        if not self._require_login():
+            return
 
         path = self._strip_prefix(path)
 
@@ -507,24 +538,45 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
 
-class Server(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
+class _QuietLinks:
+    """端口探活、浏览器中途关页面会触发连接重置，不必写日志。"""
 
     def handle_error(self, request, client_address):
-        # 端口探活、浏览器中途关闭页面会触发连接重置，不必写日志
         exc = sys.exc_info()[1]
         if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
             return
         super().handle_error(request, client_address)
 
 
+_UnixStreamServer = getattr(socketserver, "ThreadingUnixStreamServer", None)
+
+
+if _UnixStreamServer is not None:
+    class Server(_QuietLinks, _UnixStreamServer):
+        """只监听 Unix Socket 的 HTTP 服务，供飞牛统一网关转发。"""
+        daemon_threads = True
+        allow_reuse_address = True
+        request_queue_size = 256
+
+        def get_request(self):
+            request, _ = super().get_request()
+            # BaseHTTPRequestHandler 需要一个可索引的客户端地址
+            return request, ("unix", 0)
+else:
+    # Windows 等平台没有 Unix Stream Server，仅本地调试用（生产环境必是 Linux）
+    class Server(_QuietLinks, ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Open Games static server")
-    parser.add_argument("--host", default="0.0.0.0")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("TRIM_SERVICE_PORT") or 8468))
+    parser.add_argument("--host", default=None,
+                        help="本地调试用；不填则走 Unix Socket（飞牛统一网关）")
+    parser.add_argument("--port", type=int, default=None, help="本地调试用，配合 --host")
     parser.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "www"))
     parser.add_argument("--prefix", action="append", default=[])
+    parser.add_argument("--sock", default=SOCK_PATH)
     args = parser.parse_args(argv)
 
     root = os.path.abspath(args.root)
@@ -532,13 +584,34 @@ def main(argv=None):
         sys.stderr.write("web root not found: %s\n" % root)
         return 1
 
-    prefixes = {"", "/Open-Games", "/open-games", "/opengames", "/app/Open-Games"}
+    prefixes = {"", "/Open-Games", "/open-games", "/opengames",
+                "/app/Open-Games", GATEWAY_PREFIX}
     prefixes.update(p.rstrip("/") for p in args.prefix)
     Handler.root = root
     Handler.path_prefixes = tuple(sorted((p for p in prefixes if p), key=len, reverse=True))
 
-    httpd = Server((args.host, args.port), Handler)
-    sys.stdout.write("Open-Games %s serving %s on http://%s:%d\n" % (VERSION, root, args.host, args.port))
+    if args.host:
+        httpd = Server((args.host, args.port or 8468), Handler)
+        where = "http://%s:%d" % (args.host, httpd.server_address[1])
+    else:
+        if _UnixStreamServer is None:
+            sys.stderr.write("this platform has no unix socket support; pass --host/--port\n")
+            return 1
+        sock_dir = os.path.dirname(os.path.abspath(args.sock))
+        if sock_dir:
+            os.makedirs(sock_dir, exist_ok=True)
+        try:
+            os.unlink(args.sock)
+        except OSError:
+            pass
+        httpd = Server(args.sock, Handler)
+        try:
+            os.chmod(args.sock, 0o660)
+        except OSError:
+            pass
+        where = "unix:%s prefix=%s" % (args.sock, GATEWAY_PREFIX)
+
+    sys.stdout.write("Open-Games %s serving %s on %s\n" % (VERSION, root, where))
     sys.stdout.flush()
     try:
         httpd.serve_forever()
@@ -546,6 +619,11 @@ def main(argv=None):
         pass
     finally:
         httpd.server_close()
+        if not args.host:
+            try:
+                os.unlink(args.sock)
+            except OSError:
+                pass
     return 0
 
 

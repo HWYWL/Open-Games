@@ -4,7 +4,7 @@
 
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
 
-PKG_VAR="${TRIM_PKGVAR:-/tmp/Open-Games}"
+PKG_VAR="${TRIM_PKGVAR:-/tmp/com.yi.games}"
 APP_DEST="${TRIM_APPDEST:-$(cd "$(dirname "$0")/.." && pwd)}"
 
 mkdir -p "${PKG_VAR}" 2>/dev/null

@@ -2,17 +2,18 @@
 
 ### Open-Games 生命周期脚本：start / stop / status
 ### 启动内置静态服务，托管「游戏选择面板 + 单文件网页游戏」
+### 走飞牛统一网关：只监听 Unix Socket，由 fnOS 校验登录态后转发，不开 TCP 端口
 
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
 
-APPNAME="Open-Games"
+APPNAME="com.yi.games"
 CMD_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DEST="${TRIM_APPDEST:-$(cd "${CMD_DIR}/.." && pwd)}"
 PKG_VAR="${TRIM_PKGVAR:-/tmp/${APPNAME}}"
 WWW_ROOT="${APP_DEST}/www"
 SERVER_PY="${APP_DEST}/server/server.py"
-PORT="${TRIM_SERVICE_PORT:-8468}"
-HOST="0.0.0.0"
+SOCK_PATH="${APP_DEST}/app.sock"
+GATEWAY_PREFIX="/app/com-yi-games"
 LOG_FILE="${PKG_VAR}/info.log"
 PID_FILE="${PKG_VAR}/app.pid"
 
@@ -47,9 +48,8 @@ check_process() {
     kill -0 "$1" 2>/dev/null
 }
 
-port_open() {
-    (exec 3<>"/dev/tcp/127.0.0.1/${PORT}") 2>/dev/null && exec 3>&- && return 0
-    return 1
+sock_ready() {
+    [ -S "${SOCK_PATH}" ]
 }
 
 pid_of() {
@@ -79,21 +79,20 @@ start_process() {
     [ -f "${SERVER_PY}" ] || { fail "服务脚本缺失：${SERVER_PY}"; return 1; }
     [ -d "${WWW_ROOT}" ] || { fail "静态资源目录缺失：${WWW_ROOT}"; return 1; }
 
-    if port_open; then
-        fail "端口 ${PORT} 已被占用，请在应用设置中修改端口后重试"
-        return 1
-    fi
+    # 上次异常退出可能留下失效的 Socket 文件，先清掉
+    rm -f "${SOCK_PATH}" 2>/dev/null
 
-    log_msg "starting ${py} ${SERVER_PY} --host ${HOST} --port ${PORT} --root ${WWW_ROOT}"
-    nohup "${py}" -u "${SERVER_PY}" --host "${HOST}" --port "${PORT}" --root "${WWW_ROOT}" \
+    log_msg "starting ${py} ${SERVER_PY} --sock ${SOCK_PATH} --root ${WWW_ROOT}"
+    APP_SOCK="${SOCK_PATH}" APP_PREFIX="${GATEWAY_PREFIX}" \
+    nohup "${py}" -u "${SERVER_PY}" --sock "${SOCK_PATH}" --root "${WWW_ROOT}" \
         >> "${LOG_FILE}" 2>&1 &
     local pid=$!
     printf "%s" "${pid}" > "${PID_FILE}"
 
     local count=0
     while [ ${count} -lt 20 ]; do
-        if port_open; then
-            log_msg "started (pid=${pid}, port=${PORT})"
+        if sock_ready; then
+            log_msg "started (pid=${pid}, sock=${SOCK_PATH}, prefix=${GATEWAY_PREFIX})"
             return 0
         fi
         if ! check_process "${pid}"; then
@@ -105,7 +104,7 @@ start_process() {
         count=$((count + 1))
     done
 
-    log_msg "waiting for port ${PORT} timed out, keep process ${pid}"
+    log_msg "waiting for socket ${SOCK_PATH} timed out, keep process ${pid}"
     return 0
 }
 
@@ -140,6 +139,7 @@ stop_process() {
     fi
 
     rm -f "${PID_FILE}"
+    rm -f "${SOCK_PATH}" 2>/dev/null
     log_msg "stopped"
     return 0
 }
@@ -152,7 +152,7 @@ stop)
     stop_process
     ;;
 status)
-    if status && port_open; then
+    if status && sock_ready; then
         exit 0
     fi
     exit 3

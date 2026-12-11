@@ -1,16 +1,15 @@
-appname               = Open-Games
-version               = 1.4.4
+appname               = com.yi.games
+version               = 1.4.6
 display_name          = 游戏合集
-desc                  = <p>15 款开源网页游戏装进飞牛 NAS：鹈鹕骑自行车、穿越火线·运输船、QQ 飞车、几猫 3A 大作、铁幕行动、以撒的结合、雾港·断电行动、07 号地下层、无声山谷、大国崛起 RTS、带梯子的 Uno、粉彩核弹小镇、地牢探险、俄罗斯方块、吃豆人。</p><p>点封面看详情，点播放键在新标签页开玩；绝大部分资源随包内置，两款大游戏（无声山谷、大国崛起 RTS）首次运行按需下载，之后断网也能玩，手机浏览器同样可用。默认端口 8468。</p><p><img src='https://raw.githubusercontent.com/HWYWL/Open-Games/main/docs/screenshots/intro-strip.jpg' width='300' /></p>
+desc                  = <p>19 款开源网页游戏装进飞牛 NAS：鹈鹕骑自行车、穿越火线·运输船、QQ 飞车、几猫 3A 大作、铁幕行动、以撒的结合、雾港·断电行动、07 号地下层、无声山谷、大国崛起 RTS、带梯子的 Uno、粉彩核弹小镇、地牢探险、俄罗斯方块、吃豆人、斗地主、烬火守望、中国象棋、暗室。</p><p>点封面看详情，点播放键在新标签页开玩；绝大部分资源随包内置，两款大游戏（无声山谷、大国崛起 RTS）首次运行按需下载，之后断网也能玩，手机浏览器同样可用。已接入飞牛统一网关，从桌面图标打开即用，无需记忆端口。</p><p><img src='https://raw.githubusercontent.com/HWYWL/Open-Games/main/docs/screenshots/intro-strip.jpg' width='300' /></p>
 platform              = all
 source                = thirdparty
 maintainer            = 一叶秋枫
 maintainer_url        = https://github.com/HWYWL/Open-Games
 distributor           = 一叶秋枫
 distributor_url       = https://github.com/HWYWL/Open-Games
-service_port          = 8468
-checkport             = true
+checkport             = false
 ctl_stop              = true
 os_min_version        = 1.0.0
 desktop_uidir         = ui
-desktop_applaunchname = Open-Games.Application
+desktop_applaunchname = com.yi.games.Application

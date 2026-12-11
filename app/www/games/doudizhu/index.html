@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斗地主 · DouDizhu</title>
+<meta name="description" content="纯前端斗地主：自研拆牌手数 DP + 记牌 + 残局的 AI 跑在 Web Worker，六档难度，零第三方依赖，可部署在 GitHub Pages。">
+<!-- 内联 SVG favicon（三张牌），保持零资源文件原则 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%237d431d'/%3E%3Crect x='6' y='7' width='12' height='18' rx='2' fill='%23fbfaf7' transform='rotate(-12 12 16)'/%3E%3Crect x='13' y='7' width='12' height='18' rx='2' fill='%23fbfaf7' transform='rotate(10 19 16)' stroke='%23c0392b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── 顶栏 ─────────────────────────────────────────────────── -->
+  <div class="content-title">
+    <h1 class="title">斗 地 主</h1>
+    <div class="title-badges">
+      <span id="badge-mult" class="badge badge-mult" title="倍数（炸弹与春天翻倍）">×1</span>
+      <span id="badge-level" class="badge" title="当前难度">Lv.—</span>
+    </div>
+  </div>
+
+  <div class="game-layout">
+
+    <!-- ── 牌桌区 ──────────────────────────────────────────────── -->
+    <div class="table-frame">
+      <div id="table-stage" class="table-stage">
+        <canvas id="table" role="img" aria-label="斗地主牌桌"></canvas>
+
+        <!-- 多级菜单遮罩（开局前） -->
+        <div id="board-options" class="board-options">
+
+          <div id="menu-main" class="menu-page">
+            <h3>斗地主</h3>
+            <p>AI 跑在浏览器本地，零依赖零下载。六档难度，从入门到宗师。</p>
+            <button id="startbtn" class="btn btn-primary">开始游戏</button>
+            <button id="helpbtn" class="btn">说明</button>
+          </div>
+
+          <div id="menu-level" class="menu-page hide">
+            <h3>选择难度</h3>
+            <!-- 档位按钮由 js/ui/menu.js 从 Difficulty.LEVELS 生成，不硬编码文案 -->
+            <div id="level-picker" class="level-picker"></div>
+            <div id="level-desc" class="level-desc"></div>
+            <button id="levelstart" class="btn btn-primary">开始对局</button>
+            <button class="menu-return returnbtn" data-back="main">‹ 返回</button>
+          </div>
+
+          <div id="menu-help" class="menu-page hide">
+            <h3>说明</h3>
+            <p>
+              标准三人斗地主：每人 17 张，底牌 3 张。<br>
+              依次叫 1/2/3 分或不叫，叫分最高者当地主并拿走底牌，先出完手牌的一方获胜。<br>
+              点击手牌选中（再点取消），「出牌」提交、「不出」放弃、「提示」按从小到大循环给牌。<br>
+              每出一个炸弹或火箭倍数 ×2；春天（地主一路走完农民没出过牌）与反春天再 ×2。<br>
+              侧栏如实记录 AI 每一步的手数变化、耗时与标志（记牌/残局/炸弹/次优）。
+            </p>
+            <button class="menu-return returnbtn" data-back="main">‹ 返回</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 侧边栏 ──────────────────────────────────────────────── -->
+    <aside class="side-panel">
+
+      <div class="panel-card">
+        <h2>对局信息</h2>
+        <dl class="info-grid">
+          <dt>难度</dt>
+          <dd id="info-level">—</dd>
+          <dt>阶段</dt>
+          <dd id="info-phase">—</dd>
+          <dt>地主</dt>
+          <dd id="info-landlord">—</dd>
+          <dt>当前</dt>
+          <dd id="info-turn">—</dd>
+          <dt>我的手数</dt>
+          <dd id="info-hands">—</dd>
+          <dt>倍数</dt>
+          <dd id="info-mult">—</dd>
+        </dl>
+
+        <!-- 叫分控件（叫分阶段显示） -->
+        <div class="controls bid-controls hide" id="bid-controls">
+          <button id="bid0" class="btn">不叫</button>
+          <button id="bid1" class="btn btn-primary">1 分</button>
+          <button id="bid2" class="btn btn-primary">2 分</button>
+          <button id="bid3" class="btn btn-primary">3 分</button>
+        </div>
+
+        <!-- 出牌控件（出牌阶段显示） -->
+        <div class="controls play-controls hide" id="play-controls">
+          <button id="playbtn" class="btn btn-primary">出牌</button>
+          <button id="passbtn" class="btn">不出</button>
+          <button id="hintbtn" class="btn">提示</button>
+          <button id="clearbtn" class="btn btn-ghost">重置</button>
+        </div>
+
+        <div class="controls">
+          <button id="restartbtn" class="btn btn-ghost">重开</button>
+          <button id="menubtn" class="btn btn-ghost">菜单</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>AI 决策记录</h2>
+        <p class="panel-sub">每一步 AI 真实计算出的手数变化与耗时，未做任何编造。低难度走了非最优的一手会标注「次优」。</p>
+        <div class="table-scroll">
+          <table class="stats-table" id="ai-stats-table">
+            <thead>
+              <tr>
+                <th>#</th><th>方</th><th>出牌</th><th>牌型</th>
+                <th>手数</th><th>耗时</th><th>标志</th>
+              </tr>
+            </thead>
+            <tbody id="ai-stats-body"></tbody>
+          </table>
+          <div class="stats-empty" id="stats-empty">还没有出牌。</div>
+        </div>
+        <div class="current-status" id="ai-current">AI 引擎加载中…</div>
+      </div>
+
+      <div class="panel-card">
+        <h2>记牌器</h2>
+        <p class="panel-sub">由已出牌推算的剩余张数（不含任何隐藏信息，不泄露对手手牌）。</p>
+        <div class="counter-grid" id="counter-grid"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>引擎</h2>
+        <div class="engine-facts" id="engine-facts">尚未加载。</div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ── 底部说明 ────────────────────────────────────────────────── -->
+  <div class="engine-note">
+    <h3>关于这个项目</h3>
+    <ul>
+      <li>在线试玩：<a href="https://justa-cai.github.io/doudizhu/" target="_blank" rel="noopener">justa-cai.github.io/doudizhu</a><br>
+          源码仓库：<a href="https://github.com/justa-cai/doudizhu" target="_blank" rel="noopener">github.com/justa-cai/doudizhu</a></li>
+      <li>AI <strong>完全自研</strong>，不接入 DouZero / RLCard 等训练模型（它们需要 Python 运行时与数十 MB 权重，
+          与「纯静态、零下载」的目标冲突）：<strong>拆牌手数 DP</strong>（最少几手出完）+
+          <strong>记牌</strong>（由公开的出牌记录反推对手可能持有的大牌）+
+          <strong>残局求解</strong>（能一手走完必走、对手剩一张时不乱送），跑在 Web Worker 里。</li>
+      <li><strong>规则内核单一事实来源</strong>：<code>js/rules.js</code> 同时被主线程（校验玩家出牌）与
+          AI Worker（生成候选）加载——斗地主的「合法出牌生成」是 AI 的一部分，
+          绝不允许出现两套实现。</li>
+      <li><strong>零依赖、零下载</strong>：无构建步骤、无 CDN、无 wasm、无图片字体资源，
+          扑克牌是 Canvas 程序化绘制，全部代码随仓库分发，可直接托管在 GitHub Pages。</li>
+      <li>难度两级旋钮：认知弱化（翅膀枚举 / 记牌 / 队友配合 / 残局）+ 根节点采样（温度 + 失误率）。
+          任何档位都保留硬底线——能一手走完必走、领出时必须出牌。</li>
+      <li>许可为 MIT（全自研）。算法背景与调研记录见仓库的 <code>README_CN.md</code>。</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ── 结算浮层 ──────────────────────────────────────────────────── -->
+<div id="game-summary" class="game-summary hide">
+  <div class="game-summary-card">
+    <h2 id="game-summary-title">对局结束</h2>
+    <div class="summary-detail" id="game-summary-text"></div>
+    <div class="controls">
+      <button id="summary-restart" class="btn btn-primary">再来一局</button>
+      <button id="summary-close" class="btn btn-ghost">看看牌桌</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<!-- 全部是 ES 模块：rules.js / difficulty.js 被主线程与 AI Worker 同时 import -->
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

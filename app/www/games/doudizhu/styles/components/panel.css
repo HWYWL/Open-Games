@@ -1,0 +1,141 @@
+/* panel.css - 侧边栏：对局信息 / 决策表 / 记牌器 / 引擎参数 */
+
+.panel-card {
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--color-panel-shadow);
+  padding: 14px 16px 16px;
+}
+
+.panel-card h2 {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-light);
+  margin-bottom: 10px;
+}
+
+.panel-sub {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 5px 10px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.info-grid dt { color: var(--color-text-muted); }
+.info-grid dd { margin: 0; color: var(--color-text-main); }
+
+/* 决策表 */
+.table-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.stats-table th {
+  position: sticky;
+  top: 0;
+  background: #262b34;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 8px;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.stats-table td {
+  padding: 5px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: nowrap;
+}
+
+.stats-table tr.suboptimal td { background: rgba(224, 162, 58, 0.08); }
+.stats-table td.mv { font-weight: 600; letter-spacing: 0.02em; }
+
+.stats-table .source-human { color: var(--color-source-human); }
+.stats-table .source-ai { color: var(--color-source-ai); }
+
+.stats-table .flag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  margin-right: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+}
+.stats-table .flag.warn { background: rgba(224, 162, 58, 0.22); color: var(--color-landlord); }
+.stats-table .flag.bomb { background: rgba(231, 76, 60, 0.22); color: #ff8a7c; }
+.stats-table .flag.end  { background: rgba(120, 199, 255, 0.20); color: var(--color-score-positive); }
+.stats-table .flag.mem  { background: rgba(39, 174, 96, 0.20); color: #6ee7a5; }
+
+.stats-empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+
+.current-status {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  min-height: 18px;
+}
+
+.current-status.busy { color: var(--color-score-positive); }
+
+/* 记牌器 */
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+}
+
+.counter-cell {
+  text-align: center;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 4px 0 3px;
+}
+
+.counter-cell .rk {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.counter-cell .num {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.counter-cell.empty { opacity: 0.32; }
+
+/* 引擎参数 */
+.engine-facts {
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--color-text-muted);
+}
+
+.engine-facts .ok { color: #6ee7a5; font-weight: 600; }
+.engine-facts .off { color: #7d8593; }

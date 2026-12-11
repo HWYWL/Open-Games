@@ -1,12 +1,13 @@
 {
     ".url": {
-        "Open-Games.Application": {
+        "com.yi.games.Application": {
             "title": "游戏合集",
             "icon": "images/icon_{0}.png",
-            "type": "url",
-            "protocol": "http",
-            "port": "8468",
-            "url": "/",
+            "type": "iframe",
+            "protocol": "",
+            "gatewayPrefix": "/app/com-yi-games",
+            "gatewaySocket": "app.sock",
+            "url": "/app/com-yi-games/",
             "allUsers": true
         }
     }

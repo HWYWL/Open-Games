@@ -1,0 +1,9 @@
+/* table.css - 牌桌外壳（牌面与木纹由 Canvas 程序化绘制，这里只做兜底与状态） */
+
+.table-stage {
+  /* Canvas 未就绪时的木色兜底，避免首帧闪白 */
+  background: linear-gradient(180deg, var(--color-wood-light) 0%, var(--color-wood) 52%, var(--color-wood-dark) 100%);
+}
+
+.table-stage.interactive canvas { cursor: pointer; }
+.table-stage.thinking canvas { cursor: progress; }

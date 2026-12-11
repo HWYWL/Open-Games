@@ -1,0 +1,109 @@
+/* layout.css - 整体骨架 */
+
+.app {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 14px clamp(10px, 2vw, 28px) 34px;
+}
+
+.content-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 4px 0 14px;
+}
+
+.title {
+  font-size: clamp(20px, 2.2vw, 30px);
+  letter-spacing: 0.24em;
+  color: var(--color-text-light);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.title-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.game-layout {
+  display: flex;
+  gap: clamp(12px, 1.6vw, 24px);
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.table-frame {
+  flex: 0 0 auto;
+  border-radius: 16px;
+  padding: var(--frame-pad);
+  background: var(--color-table-frame);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.10) inset,
+    0 -2px 6px rgba(0, 0, 0, 0.45) inset;
+  border: 1px solid rgba(242, 201, 107, 0.22);
+}
+
+.table-stage {
+  position: relative;
+  width: var(--table-size);
+  height: calc(var(--table-size) * var(--table-ratio));
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-table-felt);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.table-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.side-panel {
+  width: var(--panel-width);
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(var(--table-size) * var(--table-ratio) + var(--frame-pad) * 2);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
+.engine-note {
+  margin: 26px auto 0;
+  max-width: 1100px;
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+}
+
+.engine-note h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  color: var(--color-text-light);
+}
+
+.engine-note ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+}
+
+.engine-note li { margin-bottom: 6px; }
+.engine-note strong { color: var(--color-text-main); }
+
+@media (max-width: 1300px) {
+  .game-layout { flex-direction: column; align-items: center; }
+  .side-panel {
+    width: min(100%, 760px);
+    max-height: none;
+    overflow: visible;
+  }
+}
