@@ -2,7 +2,7 @@
 
 把开源网页游戏整理成飞牛 NAS 应用：应用中心装好后，桌面出现一个图标，点开是类 Steam 的游戏库面板，点任意游戏封面即在新标签页直接开玩。
 
-当前内置十九款游戏（模型 / 纹理 / 音效均由代码程序化生成或随包内置；两款体积较大的游戏在首次运行时按需下载，之后离线可玩）：
+当前内置十九款离线游戏（模型 / 纹理 / 音效均由代码程序化生成或随包内置；两款体积较大的游戏在首次运行时按需下载，之后离线可玩），另收录一个官网入口《红警2：尤里的复仇》（不随包分发，点击后在新标签页打开官方平台 ra20k.com）：
 
 | 游戏 | 类型 | 说明 | 开源地址 |
 | --- | --- | --- | --- |
@@ -19,12 +19,13 @@
 | 🟡 吃豆人 · Pac-Man | 街机益智 | 80 年代街机经典，多关卡，幽灵按玩家坐标实时包抄，能量豆可反追，界面已中文化 | [mumuy/pacman](https://github.com/mumuy/pacman) |
 | 🌫️ 雾港 · 断电行动 | 单关 FPS | 雨雾港区关三座信标再撤离，无人机与四足守卫、三档画质、触屏操作，0.82 MB 断网可玩 | [chencheng666/mist-harbor](https://github.com/chencheng666/mist-harbor) |
 | 🎻 无声山谷 | 第三人称动作 RPG | 唤醒八座沉默尖塔：清庭院、敲钟、调音，拾音符开圣匣、戴护符闯试炼，乘光弦在庭院间传送；峡谷与城邦全程序化生成，已汉化 | [Leonxlnx/unsung-vale](https://github.com/Leonxlnx/unsung-vale) |
-| 🗺️ 大国崛起 · 雪岭入海 | 即时战略 RTS | 九大战区 + 遭遇战，五阵营海陆空三军，程序生成地形与补给经济 | [chencheng666/great-powers-rts](https://github.com/chencheng666/great-powers-rts) |
+| 🗺️ 大国崛起 · 雪岭入海 | 即时战略 RTS | 5.0.2「烽火潮声」：三段连续战役、3 对 3「潮汐接力」、九大战区与六方遭遇战，五阵营海陆空三军，动态配乐与程序化地形 | [chencheng666/great-powers-rts](https://github.com/chencheng666/great-powers-rts) |
 | 🪜 带梯子的 Uno | 竞速 · WebGPU | 屋顶绑铝梯的菲亚特 Uno 跑卢梅山道，车 / 赛道 / 植被全程序化，475 KB 单文件，界面已中文化 | [viktorkav/uno-com-escada](https://github.com/viktorkav/uno-com-escada)（PolyForm 非商业授权） |
 | 🃏 斗地主 | 卡牌 · 单机 AI | 自研「拆牌手数 DP + 记牌推断 + 残局求解」的 AI 跑在 Web Worker，六档难度，侧栏如实展示每步手数与耗时 | [justa-cai/doudizhu](https://github.com/justa-cai/doudizhu) |
 | 🔥 烬火守望 · Cinderwatch | 3D 塔防 | 四座塔守一座信标，20 种怪物、5 片土地、每 5 波一个 Boss；内置 AI 指挥官可随时接管。单文件 1.1 MB，模型 / 贴图 / 音效全程序化，界面已中文化 | [kevintngo/cinderwatch](https://github.com/kevintngo/cinderwatch) |
 | ♟️ 中国象棋 | 棋类 · 单机 AI | 完整规则引擎（飞将 / 蹩马腿 / 塞象眼），三档 Minimax AI，人人对战与标准中文棋谱，28 KB 单文件 | [ryukeilee/xiangqi](https://github.com/ryukeilee/xiangqi) |
 | 🕯️ 暗室 · A Dark Room | 文字冒险 · 放置 | 从一堆火开始的极简文字冒险：生火、打猎、建村落，最后走进黑暗；官方简体中文，进度本地保存，完全离线 | [doublespeakgames/adarkroom](https://github.com/doublespeakgames/adarkroom)（MPL-2.0） |
+| 🚩 红警2：尤里的复仇 | RTS · 联机（官网入口） | VERA20K 官方联机平台 ra20k.com：Rust 重写引擎，30 人对战、500×500 大地图；**不随包分发**，点击在新标签页打开官网，需联网并自备正版游戏资源 | [YuriPlanet/vera20k](https://github.com/YuriPlanet/vera20k)（GPLv3） |
 
 > 面板里每款游戏的详情弹窗右下角也有「开源项目」按钮，可直接跳到上面的原始仓库。
 
@@ -108,32 +109,33 @@ python app/server/server.py --host 127.0.0.1 --port 8468 --root app/www
 - 因此 `manifest` 不再声明 `service_port`（`checkport = false`），`app/ui/config` 使用 `gatewayPrefix` + `gatewaySocket`。
 - 服务端对除 `/healthz` 外的所有请求校验 `X-Trim-Userid`（网关注入），缺失即返回 403，避免绕过网关直接访问。
 - 健康检查接口：`GET /healthz` → `{"status":"ok"}`（免鉴权，便于运维探活）
-- 全部游戏离线可玩，除首屏外不请求任何外网资源
+- 十九款内置游戏全部离线可玩，除首屏外不请求任何外网资源；面板中的《红警2：尤里的复仇》是官网入口（`href` 指向 `https://www.ra20k.com/`，记录带 `external: true`），只在你点击时于新标签页跳转，面板本身不加载它的任何资源
 - 《粉彩核弹小镇》的「单人」模式（对 8 个机器人）离线可玩；「开始游戏」的房间联机需要 WebSocket 中继（`app/nuketown/server.mjs`），静态服务默认不启动它，未启动时联机入口会连不上、停在离线状态
 - 《带梯子的 Uno》依赖 **WebGPU**：需要桌面版 Chrome / Edge（111+）并开启硬件加速；Safari 17.4+ 与部分手机浏览器可用，Firefox 与旧版浏览器会直接显示「这个赛道需要 WebGPU 支持」的提示。它也不支持触屏，建议在电脑上玩
 
 排查启动问题：
 
 ```bash
-/var/apps/Open-Games/cmd/main status   # 0 运行中 / 3 未运行
-tail -n 50 "$(ls -d /vol*/@appdata/Open-Games 2>/dev/null | head -1)/info.log"
+/var/apps/com.yi.games/cmd/main status   # 0 运行中 / 3 未运行
+tail -n 50 "$(ls -d /vol*/@appdata/com.yi.games 2>/dev/null | head -1)/info.log"
 ```
 
 ## 放不进安装包的大游戏（按需下载）
 
-《大国崛起 · 雪岭入海》带 glb 模型与音频，解压后 122 MB、压缩包 110 MB，塞进 `.fpk` 会让整个安装包膨胀十几倍。所以它不进包，改成**首次运行时下载**：
+《大国崛起 · 雪岭入海》把模型、贴图与音频全部内联进单个页面，解压后 103 MB、压缩包 68 MB，塞进 `.fpk` 会让整个安装包膨胀十几倍。所以它不进包，改成**首次运行时下载**：
 
 1. 资源包托管在 GitHub Release（`game-assets-v1` 标签下的 `great-powers-rts.zip`），仓库里只有一个地址清单 `app/www/extras.json`：
 
-   ```json
-   "great-powers-rts": {
-     "title": "大国崛起 · 雪岭入海",
-     "target": "games/great-powers-rts",
-     "url": "https://github.com/HWYWL/Open-Games/releases/download/game-assets-v1/great-powers-rts.zip",
-     "bytes": 115146082,
-     "sha256": "d27c7e2f…"
-   }
-   ```
+  ```json
+  "great-powers-rts": {
+    "title": "大国崛起 · 雪岭入海",
+    "target": "games/great-powers-rts",
+    "rev": "2026-12-15.1",
+    "url": "https://github.com/HWYWL/Open-Games/releases/download/game-assets-v1/great-powers-rts.zip",
+    "bytes": 68436551,
+    "sha256": "af96b4dc…"
+  }
+  ```
 
 2. 面板里这张卡的 `href` 指向 `play.html?g=great-powers-rts`：先查 `GET /api/extras/great-powers-rts/status`，已就绪就直接跳进游戏，否则显示「下载并开始」和进度条。
 3. 点下载 → `POST /api/extras/great-powers-rts/install`，服务端在后台线程里用标准库 `urllib` 拉包、按 `bytes` / `sha256` 校验、`zipfile` 解压到 `app/www/games/great-powers-rts/`，最后写 `.installed.json` 标记。前端每 900 ms 轮询进度，完成后自动 `location.replace` 进游戏。
@@ -158,6 +160,8 @@ python3 scripts/pack-asset.py \
 
 > `dist-assets/`、`app/www/games/great-powers-rts/`、下载中间目录都在 `.gitignore` 里，不会被误提交；GitHub 单个 **Release 资产**上限 2 GB，但仓库里单个文件限 100 MB，所以 100 MB 以上的东西只能走 Release，不能 `git add`。
 >
+> 本地验证或打资源包时解压出来的 `app/www/games/great-powers-rts/`（以及 `unsung-vale/`）要在执行 `fnpack build` 前删掉：fnpack 按工作目录打包、不看 `.gitignore`，留着会把百兆大游戏塞进安装包。
+>
 > 另外：`great-powers-rts` 启动时会请求 `/api/session`、`/api/telemetry`，静态服务返回 404 后自动按单机模式继续；「联机对战」需要额外的 WebSocket 服务端，本包没有启动它，点了不会开局。
 
 ## 游戏来源与重新构建
@@ -175,7 +179,7 @@ python3 scripts/pack-asset.py \
 | 地牢探险 / 俄罗斯方块 | it-stud.io 的两个单文件页 | 单文件直接放入 `games/`，界面文案（原为德文）已中文化 |
 | 吃豆人 · Pac-Man | [mumuy/pacman](https://github.com/mumuy/pacman) | 剥掉路人甲站点的页头页脚、统计脚本与「非本站就跳转」的反盗链代码，只留 canvas + 游戏脚本；canvas 文案改中文并加系统中文字体回退 |
 | 雾港 · 断电行动 | [chencheng666/mist-harbor](https://github.com/chencheng666/mist-harbor) | 直接拷贝上游 `dist/`（内含自带 three.js 0.160.1），页面全用相对路径，不依赖 CDN |
-| 大国崛起 · 雪岭入海 | [chencheng666/great-powers-rts](https://github.com/chencheng666/great-powers-rts) | `npm install` 后用 `--base=./` 构建，再打成 Release 资源包由服务端按需下载（见上一节）；联机服务端未接入，只提供单机 AI 对战 |
+| 大国崛起 · 雪岭入海 | [chencheng666/great-powers-rts](https://github.com/chencheng666/great-powers-rts) | 自 5.0.2 起直接取上游 Release 的免安装离线包（`PLAY.html` 单文件内联全部模型 / 贴图 / 音频），改名 `index.html` 连同 LICENSE 与第三方声明放进资源包；联机服务端未接入，只提供单机 AI 对战 |
 | 无声山谷 | [Leonxlnx/unsung-vale](https://github.com/Leonxlnx/unsung-vale) | `npm run build` 后把 `dist/` 拷成 `app/www/games/unsung-vale/`，再打成 Release 资源包按需下载；体积 36 MB，界面与对白已汉化 |
 | 带梯子的 Uno | [viktorkav/uno-com-escada](https://github.com/viktorkav/uno-com-escada)（`astra/`） | 上游给了三个版本，取 Astra；翻译 `astra/source/page.html` 与 `render.js` / `main.js` 里的报错文案后 `python3 source/build.py` 重新打包。**授权为 PolyForm Noncommercial 1.0.0，仅限非商业使用** |
 | 斗地主 | [justa-cai/doudizhu](https://github.com/justa-cai/doudizhu) | 零依赖零构建，原样拷贝 `index.html` + `js/` + `styles/`（ES module Worker 走相对路径，放子目录可用），保留 MIT 的 `LICENSE` / `NOTICE.md` 与自校验脚本 `tools/selfplay.mjs`；本仓库只修了规则层与侧栏数据的三处小 bug，见下 |
@@ -217,18 +221,27 @@ cp operation-ironhold/index.html <本仓库>/app/www/games/ironhold/index.html
 # 以及界面文案的中文翻译（见 app/www/games/ironhold/ 当前文件）
 ```
 
-雾港 / 大国崛起 更新：
+雾港更新：
 
 ```bash
 # 雾港：上游直接提供了可部署的 dist/
 cp -r mist-harbor/dist <本仓库>/app/www/games/mist-harbor
+```
 
-# 大国崛起：必须带 --base=./ ，否则产物用绝对路径，放到子目录会白屏
-cd great-powers-rts && npm install
-npx vite build --base=./ --configLoader native --outDir dist-og
-cp -r dist-og/* <本仓库>/app/www/games/great-powers-rts/
+大国崛起更新（自 5.0.2 起上游 Release 直接提供免安装离线单文件包，`PLAY.html` 已内联全部模型 / 贴图 / 音频，不用再 npm 构建）：
 
-# 它不进安装包：打成资源包传到 Release，再把 bytes / sha256 / url 写进 extras.json
+```bash
+# 以 v5.0.2 为例，下载 Release 里的 Great-Powers-RTS-v5.0.2-20261214-surge-r1.zip 并解压
+cp Great-Powers-RTS/PLAY.html <本仓库>/app/www/games/great-powers-rts/index.html
+cp Great-Powers-RTS/{LICENSE,THIRD-PARTY-*.txt,ASSETS.md,EQUIPMENT.md,README.txt} \
+   <本仓库>/app/www/games/great-powers-rts/
+
+# 如需从源码构建（例如上游未发离线包）：必须带 --base=./，否则产物用绝对路径，放到子目录会白屏
+# cd great-powers-rts && npm install
+# npx vite build --base=./ --configLoader native --outDir dist-og
+# cp -r dist-og/* <本仓库>/app/www/games/great-powers-rts/
+
+# 它不进安装包：打成资源包传到 Release，再把 bytes / sha256 写进 extras.json，rev 改成新值
 cd <本仓库>
 python3 scripts/pack-asset.py --src app/www/games/great-powers-rts \
     --out dist-assets/great-powers-rts.zip
@@ -267,12 +280,13 @@ cp -r /tmp/ddz-src/index.html /tmp/ddz-src/js /tmp/ddz-src/styles \
 node <本仓库>/app/www/games/doudizhu/tools/selfplay.mjs
 ```
 
-面板里的游戏清单、简介、键位表、开源地址都在 `app/www/index.html` 顶部的 `GAMES` 数组里，新增游戏只要把文件放进 `app/www/games/`，再补一条带 `href` 与 `repo` 的记录即可。体积大的游戏别放进 `app/www/games/`（会把安装包撑大）：照上一节打成 Release 资源包，`extras.json` 加一条记录，卡片 `href` 写成 `play.html?g=<key>`。
+面板里的游戏清单、简介、键位表、开源地址都在 `app/www/index.html` 顶部的 `GAMES` 数组里，新增游戏只要把文件放进 `app/www/games/`，再补一条带 `href` 与 `repo` 的记录即可。只做外部官网入口时不用放任何文件，把 `href` 写成外部地址并加上 `external: true`（参考 `ra20k` 那条），卡片会显示「官网入口」角标，播放键与详情按钮文案改为打开 / 前往官网，点击均在新标签页跳转。体积大的游戏别放进 `app/www/games/`（会把安装包撑大）：照上一节打成 Release 资源包，`extras.json` 加一条记录，卡片 `href` 写成 `play.html?g=<key>`。
 
 ## 致谢与声明
 
 - 游戏源代码与美术分别来自 [claude-opus-5-5-demo](https://github.com/riba2534/claude-opus-5-5-demo)、[binding-of-isaac-webgame](https://github.com/liyupi/binding-of-isaac-webgame)、[saltline-fable-5.2](https://github.com/realcodebear/saltline-fable-5.2)、[operation-ironhold](https://github.com/StarKnightt/operation-ironhold)、[mist-harbor](https://github.com/chencheng666/mist-harbor)、[great-powers-rts](https://github.com/chencheng666/great-powers-rts)、[justa-cai/doudizhu](https://github.com/justa-cai/doudizhu)，均为 MIT 许可；本仓库只做移植、封装、中文化与面板，封面横幅取自游戏内实际画面、官方素材或为展示用途的 AI 生成插图
 - **[viktorkav/uno-com-escada](https://github.com/viktorkav/uno-com-escada) 例外**：它使用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，允许自由使用、修改与分享，但**禁止商业用途**。因此《带梯子的 Uno》所在文件头部保留了原作署名与许可证注释；如果你的使用场景涉及商业分发，请单独取得原作者授权，或者删掉 `app/www/games/uno-com-escada/` 后重新打包。
 - **[doublespeakgames/adarkroom](https://github.com/doublespeakgames/adarkroom) 例外**：使用 [MPL-2.0](https://www.mozilla.org/en-US/MPL/2.0/)。本仓库保留了 `app/www/games/adarkroom/LICENSE.md`，并移除了页面里的外部统计脚本与 CDN 依赖；按 MPL 的文件级要求，修改过的 `index.html` 以源码形式随包分发。Cinderwatch 与《中国象棋》为 MIT 许可，单文件头部保留了完整许可证注释。
+- 面板中的《红警2：尤里的复仇》只做外部链接，指向第三方官方平台 [ra20k.com](https://www.ra20k.com/)，其引擎 [YuriPlanet/vera20k](https://github.com/YuriPlanet/vera20k) 以 GPLv3 开源（另有附加条款与商标声明）；本仓库不包含其代码，也不分发任何 EA 游戏素材。封面取自该官网首页截图，仅作入口展示
 - 《穿越火线》《QQ 飞车》《以撒的结合》相关作品均为致敬性质的演示作品，与原厂 / 原作者无关；Saltline 与 Operation Ironhold 为原作者的独立作品，此处仅作本地托管
 - 本仓库代码以 MIT 许可证发布，见 [LICENSE](LICENSE)

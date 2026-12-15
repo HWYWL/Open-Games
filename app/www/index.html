@@ -366,6 +366,20 @@
     font-weight: 700;
   }
 
+  .badge-ext {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: #ffd99a;
+    background: rgba(8, 11, 16, .72);
+    border: 1px solid rgba(255, 200, 110, .45);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
   .play-float {
     position: absolute;
     right: 12px; bottom: 12px;
@@ -384,6 +398,7 @@
   .play-float:hover { filter: brightness(1.1); }
   .play-float:focus-visible { opacity: 1; transform: none; outline: 2px solid #fff; outline-offset: 2px; }
   .play-float svg { width: 16px; height: 16px; fill: #04121c; margin-left: 2px; }
+  .play-float.ext svg { margin-left: 0; }
   .card:hover .play-float, .card:focus-visible .play-float { opacity: 1; transform: translateY(0) scale(1); }
 
   .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
@@ -606,7 +621,7 @@
   <section class="grid" id="grid"></section>
 
   <footer>
-    <span id="footLeft">运行于本机服务的飞牛 fnOS 游戏库 · 全部游戏离线可玩，无需外网</span>
+    <span id="footLeft">运行于本机服务的飞牛 fnOS 游戏库 · 除官网入口外全部离线可玩</span>
     <span class="links">
       <a href="https://github.com/HWYWL/Open-Games" target="_blank" rel="noopener noreferrer">开源地址</a>
       <a href="/healthz" target="_blank" rel="noopener">服务状态</a>
@@ -628,7 +643,7 @@
       <div class="sheet-actions">
         <button class="btn btn-primary" id="sheetPlay">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/></svg>
-          开始游戏
+          <span id="sheetPlayLabel">开始游戏</span>
         </button>
         <a class="btn btn-ghost" id="sheetRepo" href="#" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
@@ -821,8 +836,8 @@
       repo: "https://github.com/chencheng666/great-powers-rts",
       tags: ["RTS", "即时战略", "3D"],
       category: "策略",
-      short: "现代即时战略：建基地、调配海陆空三军，与 5 个电脑阵营在雪山、河谷、湿地与海湾会战。",
-      long: "原创开源的三维即时战略：开局只有一座指挥车和几名工兵，靠运输抵达与油井争夺攒经济，再滚出坦克、炮兵、防空、电子战与舰载机。\n单机部分有九大战区任务、14 项战术挑战与八张遭遇战地图，三档 AI，快速 / 歼灭 / 据点三种胜利规则；五阵营的强力武器都受弹药、视野与补给约束，另有装备图鉴、八阶荣誉与战损复盘。\n界面与玩法全中文，桌面浏览器体验最佳；联机对战需要额外的 WebSocket 服务端，这里提供的是单机 AI 对战版本。",
+      short: "原创开源三维即时战略 5.0.2「烽火潮声」：三段连续战役「雪岭入海」、3 对 3「潮汐接力」与六方自由混战，五阵营海陆空三军与动态配乐。",
+      long: "原创开源的三维即时战略：开局只有一座指挥车和几名工兵，靠运输抵达与油井争夺攒经济，再滚出坦克、炮兵、防空、电子战与舰载机。\n5.0.2「烽火潮声」加入桥下船影与点选标签，修复雪岭编队卡住与跑道断开，改善贴边滚屏、发射尾烟、海陆爆炸与音效；「潮汐接力」支持 3 对 3 单机运输赛，与两名电脑队友共享比分、交替调度海运与空运，并升级战场光影、单位表现与随交战强度切换的动态配乐。\n单机部分还有三段「雪岭入海」连续战役、九大战区任务、14 项战术挑战与八张遭遇战地图，三档 AI，快速 / 歼灭 / 据点三种胜利规则；五阵营的强力武器受弹药、视野与补给约束，另有三维装备图鉴、八阶荣誉与战损复盘。\n界面与玩法全中文，桌面浏览器体验最佳；首次打开需下载约 65 MB 资源包，之后离线可玩。联机对战需要额外的 WebSocket 服务端，这里提供的是单机 AI 对战版本。",
       keys: [["左键", "选择 / 框选"], ["右键", "移动 · 攻击 · 接管 · 装载"], ["SHIFT + 右键", "连续航点（最多 8 个）"], ["S", "停止"], ["CTRL + 1~9 / 1~9", "保存编队 / 选择编队"], ["中键 · 右键拖拽 · 方向键 · 滚轮", "平移 / 缩放镜头"], ["M", "切换左键拖图"], ["F / B", "全屏 / 收起侧栏"], ["ESC", "暂停"]]
     },
     {
@@ -891,6 +906,21 @@
       long: "从一间冰冷的屋子开始：添柴生火、出门捡木头、设陷阱打猎、建村落、造工具，最后走向地图深处与更远的地方。没有过场演出，只有文字、数字和一点点火光。\n官方自带简体中文（本条目默认以中文启动），进度自动保存在浏览器本地；鼠标点选行动，方向键或 WASD 在地图上移动。原作 MPL-2.0；页面已移除外部统计脚本与 CDN 依赖，完全离线。手机端仍会提示本作需要键盘，建议桌面游玩。",
       keys: [["鼠标", "选择行动 / 点击按钮"], ["↑ ↓ ← →", "在地图上移动"], ["W A S D", "同上"], ["生火", "添柴维持火焰"], ["存储", "进度自动保存"]]
     },
+    {
+      id: "ra20k",
+      title: "红警2：尤里的复仇",
+      en: "Red Alert 2 · RA20K",
+      cover: "assets/cover-ra20k.jpg",
+      hero: "assets/hero-ra20k.jpg",
+      href: "https://www.ra20k.com/",
+      repo: "https://github.com/YuriPlanet/vera20k",
+      external: true,
+      tags: ["策略", "联机", "官网入口"],
+      category: "策略",
+      short: "VERA20K 官方联机平台 ra20k.com：用 Rust 重写的《红警2：尤里的复仇》引擎，30 人对战与 500×500 大地图；需自备正版游戏资源，点击在新标签页打开官网。",
+      long: "本条不是随包内置的游戏，而是 VERA20K 官方联机平台（ra20k.com）的入口：点击封面播放键或「前往官网」，会在新标签页打开官网，不占用 NAS 存储，也不由本应用托管。\n平台提供浏览器与 Windows / macOS / Linux / Android 客户端，浏览器版可直接进入大厅；支持 30 人房间、500×500 大地图与基于 Rust 新引擎的联机协议，单机也可直接游玩（战役仍在开发中）。\n开始前需要你自备《红警2：尤里的复仇》正版游戏文件——平台不提供游戏资源，本应用同样不分发任何 EA 游戏素材；打开与游玩过程需要联网。引擎源码以 GPLv3 开源于 YuriPlanet/vera20k。",
+      keys: [["打开方式", "新标签页访问 ra20k.com"], ["游戏资源", "自备《尤里的复仇》正版文件"], ["网络", "需联网（浏览器或桌面客户端）"], ["浏览器", "需支持 WebGPU / WebGL2"]]
+    },
 
   ];
 
@@ -922,7 +952,7 @@
   // 不用 window.open(...) + 兜底跳转（带 noopener 的 window.open 会返回 null，
   // 旧逻辑会误判为"被拦截"从而让面板自身也跳转，导致同时打开两处）
   function play(game) {
-    markPlayed(game.id);
+    if (!game.external) markPlayed(game.id);
     var a = document.createElement("a");
     a.href = game.href;
     a.target = "_blank";
@@ -976,7 +1006,13 @@
             '<img src="' + esc(g.cover) + '" alt="' + esc(g.title) + ' 封面" loading="lazy" />' +
             '<div class="card-shade"></div>' +
             (isRecent ? '<span class="badge-recent">最近游玩</span>' : "") +
-            '<button class="play-float" type="button" data-play="1" aria-label="开始游戏：' + esc(g.title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/></svg></button>' +
+            (g.external ? '<span class="badge-ext">官网入口</span>' : "") +
+            '<button class="play-float' + (g.external ? " ext" : "") + '" type="button" data-play="1" aria-label="' + (g.external ? "打开官网：" : "开始游戏：") + esc(g.title) + '">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (g.external
+                ? '<path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/>'
+                : '<path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/>') +
+              '</svg>' +
+            '</button>' +
           '</div>' +
           '<div class="card-body">' +
             '<div class="card-title-row"><h3 class="card-title">' + esc(g.title) + '</h3><span class="card-en">' + esc(g.en) + '</span></div>' +
@@ -994,7 +1030,7 @@
 
   // ── 精选轮播 ──────────────────────────────────────────────────────
   // 顺序即轮播顺序；id 必须存在于 GAMES 里（写错只会被过滤掉，不会报错）
-  var FEATURED_IDS = ["pacman", "ironhold", "cf-transport-ship", "qq-speed"];
+  var FEATURED_IDS = ["ra20k", "ironhold", "cf-transport-ship", "qq-speed"];
   var FEATURED = FEATURED_IDS.map(function (id) {
     return GAMES.filter(function (g) { return g.id === id; })[0];
   }).filter(Boolean);
@@ -1022,8 +1058,11 @@
           "<p>" + esc(g.short) + "</p>" +
           '<div class="actions">' +
             '<button class="btn btn-primary" type="button" data-play>' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/></svg>' +
-              "开始游戏" +
+              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (g.external
+                ? '<path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/>'
+                : '<path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.4-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1Z"/>') +
+              '</svg>' +
+              (g.external ? "前往官网" : "开始游戏") +
             "</button>" +
             '<button class="btn btn-ghost" type="button" data-info>查看详情</button>' +
           "</div>" +
@@ -1148,6 +1187,7 @@
       closeSheet();
       play(g);
     };
+    document.getElementById("sheetPlayLabel").textContent = g.external ? "前往官网" : "开始游戏";
     var repoEl = document.getElementById("sheetRepo");
     if (g.repo) {
       repoEl.href = g.repo;
